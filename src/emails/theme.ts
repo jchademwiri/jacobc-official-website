@@ -9,7 +9,7 @@ export const brand = {
   text: '#1c1c1c',
   text2: '#4f4d49',
   text3: '#6b6862',
-  accent: '#8a6b3f',
+  accent: '#73562e',
   edge: '#ddd8ce',
 } as const;
 

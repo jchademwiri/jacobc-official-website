@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
+import { existsSync } from 'node:fs';
 import pkg from '../package.json';
+import { siteConfig } from '../src/data/siteData';
 import {
   SITE_NAME,
   PERSON_JOB_TITLE,
@@ -28,6 +30,13 @@ describe('site metadata and configuration', () => {
     expect(WEBSITE_URL).toBe('https://www.jacobc.co.za');
     expect(SOCIAL_PROFILES).toContain(LINKEDIN_URL);
     expect(SOCIAL_PROFILES).toContain(WEBSITE_URL);
+  });
+
+  it('keeps SEO meta description concise and ships Apple/PWA PNG icons', () => {
+    expect(siteConfig.seo.metaDescription.length).toBeLessThanOrEqual(160);
+    expect(existsSync('public/apple-touch-icon.png')).toBe(true);
+    expect(existsSync('public/icon-192.png')).toBe(true);
+    expect(existsSync('public/icon-512.png')).toBe(true);
   });
 
   it('formats site version cleanly across production, staging, and preview environments', () => {

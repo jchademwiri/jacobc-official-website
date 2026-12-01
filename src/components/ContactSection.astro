@@ -1,6 +1,6 @@
 ---
 import CvDownloadButton from './CvDownloadButton.astro';
-import { siteConfig, contactSection } from '../data/siteData';
+import { siteConfig, contactSection, cvDownloadEnabled } from '../data/siteData';
 import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
 ---
 
@@ -14,25 +14,30 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
         <p class="mt-4 text-body-lg text-text-2">{contactSection.intro}</p>
 
         <div class="mt-7 space-y-4 rounded-xl border border-border bg-surface p-5 sm:p-6">
-          <!-- One-Click Copy Email -->
+          <!-- Direct Email (mailto + One-Click Copy) -->
           <div>
             <p class="data text-[11px] uppercase tracking-widest text-muted">Direct Email</p>
-            <div class="mt-1 flex flex-wrap items-center gap-2">
+            <div class="mt-1 flex flex-wrap items-center gap-2.5">
+              <a
+                href={`mailto:${siteConfig.email}`}
+                class="text-base font-semibold text-primary transition-colors hover:text-accent hover:underline"
+              >
+                {siteConfig.email}
+              </a>
               <button
                 type="button"
                 id="copy-email-btn"
                 data-copy-email={siteConfig.email}
                 aria-label={`Copy email address ${siteConfig.email}`}
-                class="group inline-flex cursor-pointer items-center gap-2 text-base font-semibold text-primary transition-colors hover:text-accent"
-                title="Click to copy email address"
+                class="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-text-2 transition-colors hover:border-accent hover:text-primary"
+                title="Copy email address"
               >
-                <span>{siteConfig.email}</span>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted transition-colors group-hover:text-accent" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
+                <span>Copy</span>
               </button>
-              <span class="data text-[11px] text-muted">(click to copy)</span>
             </div>
           </div>
 
@@ -62,8 +67,11 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
           </div>
 
           <div class="flex flex-wrap gap-2.5 border-t border-border/80 pt-4">
-            <CvDownloadButton class="text-xs" />
-            <a href="/resume" class="btn btn-secondary text-xs">
+            {cvDownloadEnabled && <CvDownloadButton class="text-xs" />}
+            <a
+              href="/resume"
+              class:list={['btn text-xs', cvDownloadEnabled ? 'btn-secondary' : 'btn-primary']}
+            >
               Print / Web CV
             </a>
           </div>
@@ -77,6 +85,16 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
           <p class="mt-1 text-sm text-text-2">
             Direct, confidential communication - delivered straight to {siteConfig.email}.
           </p>
+
+          <noscript>
+            <p class="form-alert mt-4">
+              JavaScript is required to submit this form. Please email{' '}
+              <a href={`mailto:${siteConfig.email}`} class="font-semibold underline">
+                {siteConfig.email}
+              </a>{' '}
+              directly.
+            </p>
+          </noscript>
 
           <form id="contact-form" method="POST" action="/api/contact" novalidate class="mt-6 flex flex-col gap-5">
             <div id="form-status" role="status" aria-live="polite" class="empty:hidden"></div>
@@ -167,30 +185,60 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
     class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg border border-accent bg-primary px-4 py-3 text-xs font-medium text-primary-ink shadow-lg"
   >
     <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
-    <span>Email copied to clipboard</span>
+    <span id="copy-toast-text">Email copied to clipboard</span>
   </div>
 </section>
 
 <script is:inline define:vars={{ successMsg: contactSection.form.successMessage, errorMsg: contactSection.form.errorMessage }}>
-  // One-click copy email + toast
+  // One-click copy email + toast (with textarea fallback if Clipboard API is unavailable)
   const copyBtn = document.getElementById('copy-email-btn');
   const toast = document.getElementById('copy-toast');
+  const toastText = document.getElementById('copy-toast-text');
   let toastTimer;
+
+  const showToast = (message) => {
+    if (!toast) return;
+    if (toastText) toastText.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 2800);
+  };
+
+  const copyWithFallback = (text) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  };
 
   if (copyBtn && toast) {
     copyBtn.addEventListener('click', async () => {
       const email = copyBtn.getAttribute('data-copy-email') || 'hello@jacobc.co.za';
-      if (!navigator.clipboard?.writeText) return;
-      try {
-        await navigator.clipboard.writeText(email);
-      } catch {
-        return;
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(email);
+          copied = true;
+        } catch {
+          copied = copyWithFallback(email);
+        }
+      } else {
+        copied = copyWithFallback(email);
       }
-      toast.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.hidden = true;
-      }, 2800);
+      showToast(copied ? 'Email copied to clipboard' : `Copy failed — email ${email}`);
     });
   }
 

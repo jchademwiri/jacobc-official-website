@@ -2,7 +2,6 @@
   "name": "jacobc-official-website",
   "version": "2.2.0",
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "@astrojs/vercel": "^11.0.22",
     "@fontsource-variable/inter": "^5.3.0",
@@ -24,8 +23,7 @@
     "astro": "astro",
     "lint": "astro check",
     "lint:fix": "astro check --watch",
-    "test": "bun test",
-    "optimize:images": "node scripts/optimize-images.mjs"
+    "test": "bun test"
   },
   "type": "module",
   "devDependencies": {
@@ -33,7 +31,6 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.4",
     "bun-types": "^1.4.5",
-    "sharp": "^0.35.5",
     "typescript": "^5.7.0"
   }
 }
