@@ -68,6 +68,7 @@ const ogImageUrl = image
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="author" content={siteConfig.name} />
     <meta name="description" content={description} />
@@ -91,6 +92,7 @@ const ogImageUrl = image
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogTitle} />
 
     {!noindex && <Schema site={Astro.site!} canonical={canonicalUrl} pageTitle={pageTitle} includeFaq={includeFaqSchema} />}
   </head>

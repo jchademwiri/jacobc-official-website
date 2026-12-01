@@ -9,6 +9,13 @@ const RATE_MAX_REQUESTS = 5;
 const rateBuckets = new Map<string, number[]>();
 
 function getClientIp(request: Request, clientAddress?: string): string {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();

@@ -6,7 +6,7 @@ import ExperienceSection from '../components/ExperienceSection.astro';
 import FaqSection from '../components/FaqSection.astro';
 import ContactSection from '../components/ContactSection.astro';
 import CvDownloadButton from '../components/CvDownloadButton.astro';
-import { siteConfig, heroSection, metricsStrip } from '../data/siteData';
+import { siteConfig, heroSection, metricsStrip, cvDownloadEnabled } from '../data/siteData';
 ---
 
 <Layout
@@ -25,14 +25,22 @@ import { siteConfig, heroSection, metricsStrip } from '../data/siteData';
         </p>
 
         <div class="no-print mt-8 flex flex-wrap items-center gap-3.5">
-          <CvDownloadButton label={heroSection.primaryCta.label} showIcon={true} iconSize={16} />
+          <CvDownloadButton
+            label={heroSection.primaryCta.label}
+            fallbackHref="/resume"
+            fallbackLabel="View Web CV"
+            showIcon={true}
+            iconSize={16}
+          />
           <a href={heroSection.secondaryCta.href} class="btn btn-secondary">
             <span>{heroSection.secondaryCta.label}</span>
             <span aria-hidden="true">↓</span>
           </a>
-          <a href="/resume" class="data ml-1 text-xs font-medium text-accent hover:underline">
-            View Web CV →
-          </a>
+          {cvDownloadEnabled && (
+            <a href="/resume" class="data ml-1 text-xs font-medium text-accent hover:underline">
+              View Web CV →
+            </a>
+          )}
         </div>
       </div>
 

@@ -45,7 +45,7 @@ export default defineConfig({
   adapter: vercel(),
   security: {
     checkOrigin: true,
-    // Omit `protocol` on hostname entries: Astro 5.17's validateForwardedHeaders()
+    // Omit `protocol` on hostname entries: Astro's validateForwardedHeaders()
     // tests `https://example.com` against any entry with `protocol`, causing
     // `x-forwarded-proto` to be rejected and falling back to `http://` on Vercel.
     allowedDomains: allowedHostnames.map((hostname) => ({ hostname })),

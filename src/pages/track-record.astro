@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import ContractPortfolio from '../components/ContractPortfolio.astro';
 import CvDownloadButton from '../components/CvDownloadButton.astro';
-import { contractPortfolio } from '../data/siteData';
+import { contractPortfolio, cvDownloadEnabled } from '../data/siteData';
 
 const entitySummary = [
   {
@@ -67,11 +67,13 @@ const entitySummary = [
       <div>
         <h2 class="h3 text-primary">Need the full commercial summary for your hiring team?</h2>
         <p class="mt-1 text-sm text-text-2">
-          Download the v4 executive CV or reach out directly to discuss Procurement, Tender, or Contract Management roles.
+          {cvDownloadEnabled
+            ? 'Download the v4 executive CV or reach out directly to discuss Procurement, Tender, or Contract Management roles.'
+            : 'View the printable executive Web CV or reach out directly to discuss Procurement, Tender, or Contract Management roles.'}
         </p>
       </div>
       <div class="flex flex-wrap gap-3">
-        <CvDownloadButton class="text-xs" />
+        <CvDownloadButton fallbackHref="/resume" fallbackLabel="View Web CV" class="text-xs" />
         <a href="/#contact" class="btn btn-secondary text-xs">
           Get in Touch
         </a>

@@ -56,7 +56,7 @@ export const siteConfig = {
   seo: {
     metaTitle: "Jacob Chademwiri | Procurement, Tender & Contract Manager - Centurion, SA",
     metaDescription:
-      "Procurement, Tender & Contract Manager in Centurion with 5+ years of bid-to-delivery experience across 10+ municipal contracts (City of Tshwane, City of Ekurhuleni, Pikitup Johannesburg, Msunduzi), SAP/Sage/Zoho invoicing, and ISO 9001/14001/45001 governance.",
+      "Procurement, Tender & Contract Manager in Centurion with 5+ yrs across 10+ municipal contracts, SAP/Sage/Zoho billing, and ISO 9001/14001/45001.",
     ogTitle: "Jacob Chademwiri - Procurement, Tender & Contract Manager",
     ogDescription:
       "10+ Multi-Year Municipal Contracts • Tier-1 Technical Sourcing • SAP, Sage & Zoho • ISO / SHEQ",
@@ -580,8 +580,9 @@ export const faqItems: FaqItem[] = [
 export const contactSection = {
   eyebrow: "GET IN TOUCH",
   heading: "Get in touch about a role or contract scope.",
-  intro:
-    "Open to mid-to-senior Procurement, Supply Chain, and Contract Management roles across Southern Africa. Send a message below, download my CV, or connect on LinkedIn.",
+  intro: cvDownloadEnabled
+    ? "Open to mid-to-senior Procurement, Supply Chain, and Contract Management roles across Southern Africa. Send a message below, download my CV, or connect on LinkedIn."
+    : "Open to mid-to-senior Procurement, Supply Chain, and Contract Management roles across Southern Africa. Send a message below, view my Web CV, or connect on LinkedIn.",
   form: {
     namePlaceholder: "Your full name",
     organizationPlaceholder: "Company or recruiting firm",
