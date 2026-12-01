@@ -8,7 +8,7 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
   <div class="mx-auto max-w-content px-5 sm:px-8">
     <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
       <!-- Left Column: Direct Details -->
-      <div class="lg:col-span-5">
+      <div data-reveal class="lg:col-span-5">
         <p class="eyebrow">{contactSection.eyebrow}</p>
         <h2 id="contact-heading" class="h2 mt-3">{contactSection.heading}</h2>
         <p class="mt-4 text-body-lg text-text-2">{contactSection.intro}</p>
@@ -62,7 +62,7 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
               class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
             >
               <span>linkedin.com/in/jchademwiri</span>
-              <span aria-hidden="true">↗</span>
+              <span class="arrow-up-right" aria-hidden="true">↗</span>
             </a>
           </div>
 
@@ -79,7 +79,7 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
       </div>
 
       <!-- Right Column: Quick Inquiry Form -->
-      <div class="lg:col-span-7">
+      <div data-reveal style="--reveal-delay: 80ms" class="lg:col-span-7">
         <div class="exec-card p-6 sm:p-8">
           <h3 class="h3 text-primary">Send a Direct Inquiry</h3>
           <p class="mt-1 text-sm text-text-2">
@@ -181,8 +181,8 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
     id="copy-toast"
     role="status"
     aria-live="polite"
-    hidden
-    class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg border border-accent bg-primary px-4 py-3 text-xs font-medium text-primary-ink shadow-lg"
+    aria-hidden="true"
+    class="toast-pop fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg border border-accent bg-primary px-4 py-3 text-xs font-medium text-primary-ink shadow-lg"
   >
     <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
     <span id="copy-toast-text">Email copied to clipboard</span>
@@ -199,10 +199,12 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
   const showToast = (message) => {
     if (!toast) return;
     if (toastText) toastText.textContent = message;
-    toast.hidden = false;
+    toast.classList.add('is-open');
+    toast.setAttribute('aria-hidden', 'false');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toast.hidden = true;
+      toast.classList.remove('is-open');
+      toast.setAttribute('aria-hidden', 'true');
     }, 2800);
   };
 

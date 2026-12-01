@@ -32,14 +32,14 @@ const entitySummary = [
   <section class="py-12 sm:py-16">
     <div class="mx-auto max-w-content px-5 sm:px-8">
       <a href="/" class="data inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline">
-        <span aria-hidden="true">←</span>
+        <span class="arrow-left" aria-hidden="true">←</span>
         <span>Back to Overview</span>
       </a>
 
       <div class="mt-6 max-w-3xl">
-        <p class="eyebrow">Full Verified Portfolio</p>
-        <h1 class="display mt-4 text-primary">Municipal Contract Track Record</h1>
-        <p class="mt-4 text-body-lg text-text-2">
+        <p class="eyebrow hero-enter" style="--stagger: 0ms">Full Verified Portfolio</p>
+        <h1 class="display hero-enter mt-4 text-primary" style="--stagger: 70ms">Municipal Contract Track Record</h1>
+        <p class="hero-enter mt-4 text-body-lg text-text-2" style="--stagger: 140ms">
           All {contractPortfolio.length} multi-year public-sector contracts I have priced, won, inherited, and managed across four South African municipalities. Filter by category or entity below.
         </p>
       </div>
@@ -47,8 +47,8 @@ const entitySummary = [
       <!-- Entity Breakdown Strip -->
       <div class="mt-8 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {
-          entitySummary.map((entity) => (
-            <div class="exec-card p-4">
+          entitySummary.map((entity, idx) => (
+            <div class="exec-card hero-enter p-4" style={`--stagger: ${190 + idx * 50}ms`}>
               <p class="data text-2xl font-semibold text-primary">{entity.count}</p>
               <p class="mt-1 text-xs font-medium text-text-2">{entity.name}</p>
             </div>

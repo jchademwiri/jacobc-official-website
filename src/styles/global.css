@@ -222,6 +222,8 @@
     height: 1.5px;
     background: var(--color-accent);
     flex-shrink: 0;
+    transform-origin: left center;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .data {
@@ -285,11 +287,17 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s ease;
   }
 
   .exec-card:hover {
     border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--color-primary) 32%, transparent);
   }
 
   .contract-card {
@@ -297,12 +305,130 @@
     border: 1px solid var(--color-border);
     border-left: 3px solid var(--color-accent);
     border-radius: var(--radius-md);
-    transition: border-color 0.18s ease, transform 0.18s ease;
+    transition:
+      border-color 0.2s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s ease;
   }
 
   .contract-card:hover {
     border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
     border-left-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--color-primary) 32%, transparent);
+  }
+
+  /* Directional arrow nudges on interactive hover */
+  .arrow-right,
+  .arrow-left,
+  .arrow-down,
+  .arrow-up-right {
+    display: inline-block;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :is(a, button, .group):hover > .arrow-right,
+  :is(a, button, .group):hover .arrow-right {
+    transform: translateX(3px);
+  }
+
+  :is(a, button, .group):hover > .arrow-left,
+  :is(a, button, .group):hover .arrow-left {
+    transform: translateX(-3px);
+  }
+
+  :is(a, button, .group):hover > .arrow-down,
+  :is(a, button, .group):hover .arrow-down {
+    transform: translateY(2px);
+  }
+
+  :is(a, button, .group):hover > .arrow-up-right,
+  :is(a, button, .group):hover .arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+
+  /* Subtle hero entrance & scroll-reveal system (progressive enhancement) */
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes filter-fade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes drawer-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-enter {
+    animation: hero-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--stagger, 0ms);
+  }
+
+  .filter-fade-in {
+    animation: filter-fade 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .drawer-animate:not([hidden]) {
+    animation: drawer-enter 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html.js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+
+  html.js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  html.js-reveal [data-reveal]:not(.is-visible) .eyebrow::before {
+    transform: scaleX(0);
+  }
+
+  html.js-reveal [data-reveal].is-visible .eyebrow::before {
+    transform: scaleX(1);
+  }
+
+  /* Toast slide-up transition */
+  .toast-pop {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .toast-pop.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 
   .pill {
@@ -460,5 +586,22 @@
 
   .no-print {
     display: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
