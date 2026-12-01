@@ -164,7 +164,12 @@ const totalContracts = contractPortfolio.length;
       const entityMatch = activeEntity === 'All Entities' || card.dataset.entity === activeEntity;
       const show = catMatch && entityMatch;
       card.hidden = !show;
-      if (show) visible += 1;
+      if (show) {
+        visible += 1;
+        card.classList.remove('filter-fade-in');
+        void card.offsetWidth;
+        card.classList.add('filter-fade-in');
+      }
     });
 
     if (countEl) {

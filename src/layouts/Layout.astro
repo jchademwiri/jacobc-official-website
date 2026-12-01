@@ -64,6 +64,9 @@ const ogImageUrl = image
         if (themeMeta) {
           themeMeta.setAttribute('content', resolved === 'dark' ? '#121210' : '#f6f4ef');
         }
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('js-reveal');
+        }
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -105,5 +108,29 @@ const ogImageUrl = image
     <Footer />
     <ScrollToTop />
     <Analytics />
+    <script>
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (targets.length > 0) {
+        if (
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          !('IntersectionObserver' in window)
+        ) {
+          targets.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          const observer = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+          );
+          targets.forEach((el) => observer.observe(el));
+        }
+      }
+    </script>
   </body>
 </html>

@@ -6,7 +6,7 @@ const totalContracts = contractPortfolio.length;
 
 <section id="track-record" aria-labelledby="track-record-heading" class="border-t border-border py-16 sm:py-20">
   <div class="mx-auto max-w-content px-5 sm:px-8">
-    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div data-reveal class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div class="max-w-2xl">
         <p class="eyebrow">Verified Track Record</p>
         <h2 id="track-record-heading" class="h2 mt-3">Selected Municipal Contracts</h2>
@@ -20,15 +20,15 @@ const totalContracts = contractPortfolio.length;
         class="no-print btn btn-secondary shrink-0 self-start text-xs sm:self-end"
       >
         <span>View All {totalContracts} Contracts</span>
-        <span aria-hidden="true">→</span>
+        <span class="arrow-right" aria-hidden="true">→</span>
       </a>
     </div>
 
     <!-- 4 Featured Flagship Contract Cards -->
     <div class="mt-8 grid gap-5 md:grid-cols-2">
       {
-        featuredContracts.map((item) => (
-          <article class="contract-card flex flex-col justify-between p-5 sm:p-6">
+        featuredContracts.map((item, idx) => (
+          <article data-reveal style={`--reveal-delay: ${idx * 60}ms`} class="contract-card flex flex-col justify-between p-5 sm:p-6">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="data text-sm font-semibold tracking-tight text-accent">
@@ -71,7 +71,7 @@ const totalContracts = contractPortfolio.length;
     </div>
 
     <!-- Full Track Record CTA Banner -->
-    <div class="no-print mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:p-6">
+    <div data-reveal class="no-print mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:p-6">
       <div>
         <p class="text-sm font-semibold text-primary">
           Explore the complete {totalContracts}-contract municipal portfolio
@@ -82,7 +82,7 @@ const totalContracts = contractPortfolio.length;
       </div>
       <a href="/track-record" class="btn btn-primary shrink-0 text-xs">
         <span>Open Full Track Record ({totalContracts})</span>
-        <span aria-hidden="true">→</span>
+        <span class="arrow-right" aria-hidden="true">→</span>
       </a>
     </div>
   </div>
