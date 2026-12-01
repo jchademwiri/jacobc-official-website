@@ -4,6 +4,8 @@ import { siteConfig, cvDownloadEnabled } from '../data/siteData';
 interface Props {
   label?: string;
   disabledLabel?: string;
+  fallbackHref?: string;
+  fallbackLabel?: string;
   variant?: 'primary' | 'secondary';
   showIcon?: boolean;
   iconSize?: number;
@@ -13,6 +15,8 @@ interface Props {
 const {
   label = 'Download CV (DOCX)',
   disabledLabel = 'CV Updating Soon',
+  fallbackHref,
+  fallbackLabel = 'View Web CV',
   variant = 'primary',
   showIcon = false,
   iconSize = 16,
@@ -33,6 +37,10 @@ const variantClass = variant === 'secondary' ? 'btn-secondary' : 'btn-primary';
         </svg>
       )}
       <span>{label}</span>
+    </a>
+  ) : fallbackHref ? (
+    <a href={fallbackHref} class:list={['btn', variantClass, className]}>
+      <span>{fallbackLabel}</span>
     </a>
   ) : (
     <button
