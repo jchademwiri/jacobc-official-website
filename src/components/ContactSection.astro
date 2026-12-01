@@ -2,13 +2,15 @@
 import CvDownloadButton from './CvDownloadButton.astro';
 import { siteConfig, contactSection, cvDownloadEnabled } from '../data/siteData';
 import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
+
+const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
 ---
 
 <section id="contact" aria-labelledby="contact-heading" class="border-t border-border py-16 sm:py-20">
   <div class="mx-auto max-w-content px-5 sm:px-8">
     <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
       <!-- Left Column: Direct Details -->
-      <div class="lg:col-span-5">
+      <div data-reveal class="lg:col-span-5">
         <p class="eyebrow">{contactSection.eyebrow}</p>
         <h2 id="contact-heading" class="h2 mt-3">{contactSection.heading}</h2>
         <p class="mt-4 text-body-lg text-text-2">{contactSection.intro}</p>
@@ -27,7 +29,8 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
               <button
                 type="button"
                 id="copy-email-btn"
-                data-copy-email={siteConfig.email}
+                data-copy-value={siteConfig.email}
+                data-copy-label="Email"
                 aria-label={`Copy email address ${siteConfig.email}`}
                 class="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-text-2 transition-colors hover:border-accent hover:text-primary"
                 title="Copy email address"
@@ -43,9 +46,42 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
 
           <div class="border-t border-border/80 pt-3.5">
             <p class="data text-[11px] uppercase tracking-widest text-muted">Phone</p>
-            <a href={siteConfig.phoneHref} class="data mt-1 inline-block text-sm font-medium text-primary hover:text-accent">
-              {siteConfig.phone}
-            </a>
+            <div class="mt-1 flex flex-wrap items-center gap-2">
+              <a
+                href={siteConfig.phoneHref}
+                class="data text-sm font-medium text-primary transition-colors hover:text-accent hover:underline"
+              >
+                {siteConfig.phone}
+              </a>
+              <button
+                type="button"
+                id="copy-phone-btn"
+                data-copy-value={siteConfig.phone}
+                data-copy-label="Phone number"
+                aria-label={`Copy phone number ${siteConfig.phone}`}
+                class="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-text-2 transition-colors hover:border-accent hover:text-primary"
+                title="Copy phone number"
+              >
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy</span>
+              </button>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Message ${siteConfig.name} on WhatsApp`}
+                class="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-accent transition-colors hover:border-accent hover:text-primary"
+              >
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                <span>WhatsApp</span>
+                <span class="arrow-up-right" aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
 
           <div class="border-t border-border/80 pt-3.5">
@@ -62,7 +98,7 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
               class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
             >
               <span>linkedin.com/in/jchademwiri</span>
-              <span aria-hidden="true">↗</span>
+              <span class="arrow-up-right" aria-hidden="true">↗</span>
             </a>
           </div>
 
@@ -79,7 +115,7 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
       </div>
 
       <!-- Right Column: Quick Inquiry Form -->
-      <div class="lg:col-span-7">
+      <div data-reveal style="--reveal-delay: 140ms" class="lg:col-span-7">
         <div class="exec-card p-6 sm:p-8">
           <h3 class="h3 text-primary">Send a Direct Inquiry</h3>
           <p class="mt-1 text-sm text-text-2">
@@ -181,8 +217,8 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
     id="copy-toast"
     role="status"
     aria-live="polite"
-    hidden
-    class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg border border-accent bg-primary px-4 py-3 text-xs font-medium text-primary-ink shadow-lg"
+    aria-hidden="true"
+    class="toast-pop fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg border border-accent bg-primary px-4 py-3 text-xs font-medium text-primary-ink shadow-lg"
   >
     <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
     <span id="copy-toast-text">Email copied to clipboard</span>
@@ -190,8 +226,8 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
 </section>
 
 <script is:inline define:vars={{ successMsg: contactSection.form.successMessage, errorMsg: contactSection.form.errorMessage }}>
-  // One-click copy email + toast (with textarea fallback if Clipboard API is unavailable)
-  const copyBtn = document.getElementById('copy-email-btn');
+  // One-click copy (email & phone) + toast (with textarea fallback if Clipboard API is unavailable)
+  const copyButtons = document.querySelectorAll('[data-copy-value]');
   const toast = document.getElementById('copy-toast');
   const toastText = document.getElementById('copy-toast-text');
   let toastTimer;
@@ -199,10 +235,12 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
   const showToast = (message) => {
     if (!toast) return;
     if (toastText) toastText.textContent = message;
-    toast.hidden = false;
+    toast.classList.add('is-open');
+    toast.setAttribute('aria-hidden', 'false');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toast.hidden = true;
+      toast.classList.remove('is-open');
+      toast.setAttribute('aria-hidden', 'true');
     }, 2800);
   };
 
@@ -224,21 +262,25 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
     return ok;
   };
 
-  if (copyBtn && toast) {
-    copyBtn.addEventListener('click', async () => {
-      const email = copyBtn.getAttribute('data-copy-email') || 'hello@jacobc.co.za';
-      let copied = false;
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(email);
-          copied = true;
-        } catch {
-          copied = copyWithFallback(email);
+  if (copyButtons.length > 0 && toast) {
+    copyButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const value = btn.getAttribute('data-copy-value') || '';
+        const label = btn.getAttribute('data-copy-label') || 'Text';
+        if (!value) return;
+        let copied = false;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(value);
+            copied = true;
+          } catch {
+            copied = copyWithFallback(value);
+          }
+        } else {
+          copied = copyWithFallback(value);
         }
-      } else {
-        copied = copyWithFallback(email);
-      }
-      showToast(copied ? 'Email copied to clipboard' : `Copy failed — email ${email}`);
+        showToast(copied ? `${label} copied to clipboard` : `Copy failed — ${value}`);
+      });
     });
   }
 

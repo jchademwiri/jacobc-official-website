@@ -17,24 +17,17 @@ const companyMonograms: Record<string, string> = {
   'CORPCLO CC': 'CC',
 };
 
-const contractGroups = [
-  {
-    label: 'Electrical Supply & Accessories',
-    items: contractPortfolio.filter((c) => c.category === 'Electrical Supply'),
-  },
-  {
-    label: 'Heavy Plant, Fleet & Waste Vehicles',
-    items: contractPortfolio.filter((c) => c.category === 'Plant & Fleet Hire'),
-  },
-  {
-    label: 'Water, Sanitation & Civil Supply',
-    items: contractPortfolio.filter((c) => c.category === 'Water & Sanitation'),
-  },
-  {
-    label: 'Civil, Building & Horticulture',
-    items: contractPortfolio.filter((c) => c.category === 'Civil, Building & Horticulture'),
-  },
-];
+const activeContractsAll = contractPortfolio.filter((c) => c.status === 'Active');
+const featuredActiveIds = [
+  'eed-05-2023-24',
+  'ss-01-2023-24',
+  'hs-02-2025-26',
+  'hhs-10-2023-24',
+] as const;
+
+const featuredActiveContracts = featuredActiveIds
+  .map((id) => activeContractsAll.find((c) => c.id === id))
+  .filter((c): c is (typeof contractPortfolio)[number] => Boolean(c));
 
 const entityBreakdown = [
   { name: 'City of Tshwane', count: contractPortfolio.filter((c) => c.entity === 'City of Tshwane').length },
@@ -225,39 +218,6 @@ const governanceStandards = ['ISO 9001', 'ISO 14001', 'ISO 45001', 'MFMA / SCM',
               }
             </div>
           </section>
-
-          <!-- Verified Municipal Contract Portfolio (Structured 2x2 Grid) -->
-          <section class="border-t border-border pt-7 print:pt-4">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 class="cv-heading">Verified Municipal Contract Portfolio ({contractPortfolio.length} Awards)</h2>
-              <a href="/track-record" class="no-print data text-xs font-medium text-accent hover:underline">
-                Interactive Filter View →
-              </a>
-            </div>
-
-            <div class="mt-4 grid gap-3.5 sm:grid-cols-2 print:mt-2.5 print:gap-2.5">
-              {
-                contractGroups.map((group) => (
-                  <div class="cv-block rounded-xl border border-border border-l-[3px] border-l-accent bg-surface-2/60 p-4 print:bg-transparent print:p-2.5">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-primary">
-                      {group.label}
-                    </h3>
-                    <ul class="mt-2.5 space-y-1.5 text-xs leading-snug text-text-2 print:mt-1.5 print:space-y-1">
-                      {
-                        group.items.map((c) => (
-                          <li>
-                            <span class="data font-semibold text-accent">{c.ref}</span>
-                            <span class="text-muted"> ({c.entity}):</span>{' '}
-                            <span>{c.title}</span>
-                          </li>
-                        ))
-                      }
-                    </ul>
-                  </div>
-                ))
-              }
-            </div>
-          </section>
         </div>
 
         <!-- Right Executive Sidebar (4 cols) -->
@@ -350,6 +310,80 @@ const governanceStandards = ['ISO 9001', 'ISO 14001', 'ISO 45001', 'MFMA / SCM',
           </section>
         </aside>
       </div>
+
+      <!-- Selected Active Contracts (Single Full-Width Horizontal Card -> /track-record) -->
+      <section class="cv-block border-t border-border px-6 py-7 sm:px-10 print:px-0 print:py-4">
+        <div class="overflow-hidden rounded-xl border border-border bg-surface-2/60 print:rounded-none print:bg-transparent">
+          <div class="h-[2px] w-full bg-accent/80 print:h-[1px]"></div>
+
+          <!-- Card Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5 print:px-3 print:py-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="cv-heading">Selected Active Contracts</h2>
+              <span class="pill pill-bronze px-2 py-0.5 text-[10.5px]">
+                {featuredActiveContracts.length} Featured &middot; {activeContractsAll.length} Active
+              </span>
+            </div>
+            <a
+              href="/track-record"
+              class="no-print data inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+            >
+              <span>Full Track Record ({contractPortfolio.length} Awards)</span>
+              <span class="arrow-right" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- 2-Column Active Contracts Grid (2 cards per row) -->
+          <div class="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 print:grid-cols-2">
+            {
+              featuredActiveContracts.map((c) => (
+                <div class="flex flex-col justify-between bg-surface-2 p-4 sm:p-5 print:bg-transparent print:p-2.5">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="data text-xs font-semibold tracking-tight text-accent">
+                        {c.ref}
+                      </span>
+                      <span class="data inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-success">
+                        <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        <span>{c.status}</span>
+                      </span>
+                    </div>
+                    <h3 class="mt-2 text-sm font-semibold leading-snug text-primary print:text-xs">
+                      {c.title}
+                    </h3>
+                  </div>
+
+                  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                    <p class="data text-[11px] font-medium text-text-2">
+                      {c.entity} <span class="text-muted">&middot; {c.period}</span>
+                    </p>
+                    <p class="data text-[10px] uppercase tracking-wider text-muted/90">
+                      {c.category}
+                    </p>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- Card Footer -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/50 px-5 py-3 print:bg-transparent print:px-3 print:py-2">
+            <p class="text-xs text-text-2">
+              Showing {featuredActiveContracts.length} flagship active awards from my municipal portfolio ({contractPortfolio.length} total verified contracts).
+            </p>
+            <a
+              href="/track-record"
+              class="no-print btn btn-secondary min-h-[34px] px-3.5 py-1.5 text-xs"
+            >
+              <span>View All {contractPortfolio.length} Contracts</span>
+              <span class="arrow-right" aria-hidden="true">→</span>
+            </a>
+            <p class="hidden data text-[10.5px] text-muted print:block">
+              Full {contractPortfolio.length}-contract track record: www.jacobc.co.za/track-record
+            </p>
+          </div>
+        </div>
+      </section>
     </article>
   </div>
 </Layout>
