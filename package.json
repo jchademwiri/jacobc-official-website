@@ -1,6 +1,6 @@
 {
   "name": "jacobc-official-website",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
     "@astrojs/vercel": "^11.0.22",
