@@ -22,14 +22,14 @@ function getSectionId(href: string): string | undefined {
     <!-- Brand Wordmark -->
     <a
       href="/"
-      class="inline-flex items-center gap-2 text-sm font-semibold tracking-[0.14em] text-primary transition-colors hover:text-accent"
+      class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-[0.14em] text-primary transition-colors hover:text-accent"
     >
       <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
       <span>{siteConfig.wordmark}</span>
     </a>
 
     <!-- Desktop Navigation -->
-    <nav aria-label="Primary navigation" class="hidden items-center gap-6 md:flex">
+    <nav aria-label="Primary navigation" class="hidden items-center gap-4 lg:flex xl:gap-6">
       {
         navLinks.map((link) => {
           const active = isRouteActive(link.href);
@@ -72,7 +72,7 @@ function getSectionId(href: string): string | undefined {
         aria-label="Toggle navigation menu"
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
-        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-primary md:hidden"
+        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-primary lg:hidden"
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="4" y1="7" x2="20" y2="7"></line>
@@ -87,7 +87,7 @@ function getSectionId(href: string): string | undefined {
   <div
     id="mobile-nav-drawer"
     hidden
-    class="drawer-animate border-t border-border bg-bg px-5 py-4 md:hidden"
+    class="drawer-animate border-t border-border bg-bg px-5 py-4 lg:hidden"
   >
     <nav aria-label="Mobile navigation" class="flex flex-col gap-1.5">
       {
@@ -195,6 +195,13 @@ function getSectionId(href: string): string | undefined {
         toggleBtn.focus();
       }
     });
+
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    const closeDrawerAtDesktop = (event: MediaQueryListEvent | MediaQueryList) => {
+      if (event.matches) closeDrawer();
+    };
+    closeDrawerAtDesktop(desktopMedia);
+    desktopMedia.addEventListener('change', closeDrawerAtDesktop);
   }
 
   // Scroll-spy for home page sections

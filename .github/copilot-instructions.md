@@ -12,4 +12,5 @@
 ## Rules
 - Conventional commits
 - Never push to main directly
+- When interacting with Cloudflare, use the `cf` CLI unless this project has a Wrangler configuration file.
 - See AGENTS.md for full reference
