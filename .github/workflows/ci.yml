@@ -35,5 +35,17 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Set Build Environment
+        shell: bash
+        run: |
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if [ "$branch" = "master" ] || [ "$branch" = "main" ]; then
+            echo "SITE_URL=https://jacobc.co.za" >> "$GITHUB_ENV"
+            echo "APP_BRANCH=master" >> "$GITHUB_ENV"
+          else
+            echo "SITE_URL=https://dev.jacobc.co.za" >> "$GITHUB_ENV"
+            echo "APP_BRANCH=dev" >> "$GITHUB_ENV"
+          fi
+
       - name: Build Project
         run: bun run build
