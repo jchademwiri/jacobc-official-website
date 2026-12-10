@@ -4,13 +4,22 @@ import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const site = process.env.SITE_URL;
+const configuredSite = process.env.SITE_URL;
+const deploymentBranch =
+  process.env.APP_BRANCH ||
+  process.env.CF_PAGES_BRANCH ||
+  process.env.WORKERS_CI_COMMIT_BRANCH ||
+  process.env.WORKERS_CI_BRANCH;
 
-if (!site && process.env.CI) {
-  throw new Error('SITE_URL is required for CI builds.');
+if (!configuredSite && process.env.GITHUB_ACTIONS) {
+  throw new Error('SITE_URL is required for GitHub Actions builds.');
 }
 
-const resolvedSite = site || 'http://localhost:4321';
+const resolvedSite =
+  configuredSite ||
+  (deploymentBranch === 'dev'
+    ? 'https://dev.jacobc.co.za'
+    : 'https://jacobc.co.za');
 
 // https://astro.build/config
 export default defineConfig({
