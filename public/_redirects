@@ -6,6 +6,7 @@
 /blog /#faq 301
 /blog/* /#faq 301
 /experience/* /#experience 301
+/experience /#experience 301
 /contact /#contact 301
 /resume-v1 /resume 301
 /sitemap.xml /sitemap-index.xml 301
