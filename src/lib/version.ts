@@ -14,5 +14,6 @@ export const APP_VERSION_LABEL = formatAppVersion(
   pkg.version,
   process.env.APP_BRANCH ||
     process.env.CF_PAGES_BRANCH ||
-    process.env.WORKERS_CI_COMMIT_BRANCH
+    process.env.WORKERS_CI_COMMIT_BRANCH ||
+    process.env.WORKERS_CI_BRANCH
 );

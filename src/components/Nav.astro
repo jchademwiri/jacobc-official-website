@@ -195,6 +195,13 @@ function getSectionId(href: string): string | undefined {
         toggleBtn.focus();
       }
     });
+
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    const closeDrawerAtDesktop = (event: MediaQueryListEvent | MediaQueryList) => {
+      if (event.matches) closeDrawer();
+    };
+    closeDrawerAtDesktop(desktopMedia);
+    desktopMedia.addEventListener('change', closeDrawerAtDesktop);
   }
 
   // Scroll-spy for home page sections

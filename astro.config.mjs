@@ -4,11 +4,17 @@ import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const site = process.env.SITE_URL || 'https://jacobc.co.za';
+const site = process.env.SITE_URL;
+
+if (!site && process.env.CI) {
+  throw new Error('SITE_URL is required for CI builds.');
+}
+
+const resolvedSite = site || 'http://localhost:4321';
 
 // https://astro.build/config
 export default defineConfig({
-  site,
+  site: resolvedSite,
   trailingSlash: 'never',
   prefetch: true,
   env: {
