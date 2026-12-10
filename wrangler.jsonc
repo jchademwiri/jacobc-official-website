@@ -2,6 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "jacobc-official-website",
   "compatibility_date": "2026-12-10",
+  // Production and preview deployments use separate canonical and branch variables.
   "vars": {
     "APP_BRANCH": "master",
     "SITE_URL": "https://jacobc.co.za"
