@@ -2,7 +2,7 @@
 
 Focused executive portfolio for **Jacob Chademwiri** — Procurement, Tender & Contract Manager based in Centurion, Gauteng, South Africa.
 
-Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcss.com), tested with [Bun](https://bun.sh), and deployed on [Vercel](https://vercel.com).
+Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcss.com), tested with [Bun](https://bun.sh), and deployed on Cloudflare.
 
 ## Project Structure
 
@@ -33,12 +33,14 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 │   │   ├── 404.astro           # Custom not-found page
 │   │   ├── robots.txt.ts       # Generated robots.txt referencing sitemap-index.xml
 │   │   └── api/
-│   │       └── contact.ts      # Server-rendered POST endpoint for inquiries
+│   │       └── contact.ts.disabled # Preserved server endpoint, not deployed
 │   └── styles/
 │       └── global.css          # Charcoal & Warm Bronze tokens (light/dark) + component styles
 ├── tests/                      # Bun unit & integrity tests (contact, resume/brand wall, site metadata)
-├── astro.config.mjs            # Astro + Vercel adapter + sitemap + env schema
-└── vercel.json                 # Security headers (CSP, HSTS), v1->v2 redirects, sitemap rewrite
+├── astro.config.mjs            # Astro static build + sitemap
+└── public/
+    ├── _headers                # Cloudflare static response headers
+    └── _redirects              # Legacy URL redirects
 ```
 
 ## Commands
@@ -51,22 +53,21 @@ Run all commands from the repository root:
 | `bun dev` | Start local dev server at `localhost:4321` |
 | `bun test` | Run unit & brand-wall integrity tests |
 | `bun run lint` | Type-check Astro & TypeScript with `astro check` |
-| `bun run build` | Build production output to `./dist/` and `.vercel/output/` |
+| `bun run build` | Build production static output to `./dist/` |
 | `bun preview` | Preview the production build locally |
 
 ## Contact Form & Email Delivery
 
-The inquiry form on `/#contact` posts via `fetch` to [`/api/contact`](src/pages/api/contact.ts) (`prerender = false`).
+The current form is intentionally disabled and displays direct email and phone options.
 
-- **Anti-spam & validation:** Off-screen honeypot (`website_url`), minimum fill-time guard (`started`), input validation (`src/lib/contact.ts`), and per-IP rate limiting.
-- **Email delivery:** Powered by [Resend](https://resend.com) using the React Email template at `src/emails/ContactNotification.tsx` (rendering both HTML and plain text server-side).
-- **Sending domain:** Verified subdomain `info.jacobc.co.za` (`hello@info.jacobc.co.za` by default, overridable via `CONTACT_FROM_EMAIL`). Inquiries are delivered to `hello@jacobc.co.za` with `reply-to` set to the sender.
-- **Environment variables:** `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `SENDER_NAME` are declared under `env.schema` in `astro.config.mjs` with `access: 'secret'` (see `.env.example`).
+- The former server endpoint is preserved at [`contact.ts.disabled`](src/pages/api/contact.ts.disabled).
+- Validation and Resend implementation remain in `src/lib/contact.ts`, `src/lib/send-contact-email.ts`, and `src/emails/`.
+- No contact submission can run until the centralized PMG form API is connected.
 
 ## Deployment
 
-Deployed on Vercel via `@astrojs/vercel`:
+Deployed as static output on Cloudflare:
 - **Staging (`dev`):** `https://dev.jacobc.co.za`
-- **Production (`master`):** `https://www.jacobc.co.za` (`jacobc.co.za` redirects to `www`)
+- **Production (`master`):** `https://jacobc.co.za`
 
 Feature branches target `dev` via pull request; releases promote `dev` to `master`.

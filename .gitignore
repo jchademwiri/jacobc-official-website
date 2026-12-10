@@ -22,8 +22,10 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
-# Vercel
-.vercel/
+# Cloudflare
+.wrangler/
+.dev.vars
+.dev.vars.*
 
 # jetbrains setting folder
 .idea/

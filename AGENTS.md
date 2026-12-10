@@ -5,13 +5,13 @@
 - **Database:** None detected
 - **Auth:** None detected
 - **Email:** Resend
-- **Hosting:** Vercel
+- **Hosting:** Cloudflare
 - **Testing:** bun test
 - **Linting:** astro check
 
 ## Environments
 - **Staging (`dev`):** https://dev.jacobc.co.za
-- **Production (`master`):** https://www.jacobc.co.za (`https://jacobc.co.za` redirects to `www`)
+- **Production (`master`):** https://jacobc.co.za
 
 ## Workflow Commands
 - `/start <task>` — Create branch, audit, plan
