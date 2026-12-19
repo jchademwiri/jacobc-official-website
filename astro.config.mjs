@@ -23,6 +23,7 @@ const resolvedSite =
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://www.jacobc.co.za",
   site: resolvedSite,
   trailingSlash: 'never',
   prefetch: true,
