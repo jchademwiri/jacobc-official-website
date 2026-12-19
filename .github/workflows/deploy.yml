@@ -27,14 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "24"
+          package-manager-cache: false
 
       - name: Setup pnpm (if pnpm-lock.yaml exists)
         if: hashFiles('pnpm-lock.yaml') != ''
@@ -55,7 +56,17 @@ jobs:
           fi
 
       - name: Build project
+        env:
+          INPUT_ENV: ${{ inputs.environment }}
+          PROD_SITE_URL: "https://www.jacobc.co.za"
+          STAGING_SITE_URL: "https://dev-www.jacobc.co.za"
         run: |
+          if [ "${INPUT_ENV}" = "staging" ] || { [ -z "${INPUT_ENV}" ] && [ "${GITHUB_REF_NAME}" = "dev" ]; }; then
+            export SITE_URL="${STAGING_SITE_URL}"
+          else
+            export SITE_URL="${PROD_SITE_URL}"
+          fi
+          export PUBLIC_SITE_URL="${SITE_URL}"
           if [ -f pnpm-lock.yaml ] || [ -f ../../pnpm-lock.yaml ]; then
             pnpm run build
           elif [ -f bun.lock ] || [ -f bun.lockb ] || [ -f ../../bun.lock ] || [ -f ../../bun.lockb ]; then
