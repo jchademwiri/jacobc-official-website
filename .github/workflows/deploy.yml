@@ -93,4 +93,9 @@ jobs:
             MODE_FLAG="--mode staging"
           fi
 
-          npx -y cf deploy --force ${MODE_FLAG} --tag "${SHORT_SHA}" --message "${DEPLOY_MSG}"
+          ASSETS_DIR=""
+          if [ ! -d .cloudflare/output ] && [ -d dist ] && [ ! -d dist/_worker.js ] && ! grep -Eq 'main[[:space:]]*:' cloudflare.config.ts 2>/dev/null; then
+            ASSETS_DIR="./dist"
+          fi
+
+          npx -y cf deploy ${ASSETS_DIR} --force ${MODE_FLAG} --tag "${SHORT_SHA}" --message "${DEPLOY_MSG}"
