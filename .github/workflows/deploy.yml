@@ -67,6 +67,8 @@ jobs:
             export SITE_URL="${PROD_SITE_URL}"
           fi
           export PUBLIC_SITE_URL="${SITE_URL}"
+          echo "SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
+          echo "PUBLIC_SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
           if [ -f pnpm-lock.yaml ] || [ -f ../../pnpm-lock.yaml ]; then
             pnpm run build
           elif [ -f bun.lock ] || [ -f bun.lockb ] || [ -f ../../bun.lock ] || [ -f ../../bun.lockb ]; then
