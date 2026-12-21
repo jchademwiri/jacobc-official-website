@@ -15,8 +15,8 @@ The website is 100% static after the contact form is disabled.
 | Page routes | Prerendered by Astro | Upload with static assets |
 | `robots.txt` | Prerendered | Upload as a static file |
 | Sitemap | Generated during build | Upload under `dist/` |
-| Contact form | Disabled | No `/api/contact` route is deployed |
-| Resend implementation | Preserved in the repository | Used only by the future centralized PMG form service |
+| Contact form | Enabled via Apex Cloud `POST /external` | Submits JSON with `x-site-key` + `_hp` honeypot |
+| Resend implementation | Centralized in `apex-cloud` | No Resend secret required in this static repo |
 | Vercel adapter | Removed | No server bundle or Vercel analytics |
 | Redirects | Cloudflare `_redirects` | Applied by static asset hosting |
 | Headers | Cloudflare `_headers` | Applied by static asset hosting |
@@ -27,21 +27,23 @@ The form implementation is preserved at `src/pages/api/contact.ts.disabled`. It 
 
 - Build output: `dist/`
 - Hosting: Cloudflare Workers Static Assets
-- Configuration: `wrangler.jsonc`
+- Configuration: `cloudflare.config.ts` (`cf` CLI)
 - Production Worker: `jacobc-official-website`
 - Production domain: `jacobc.co.za`
 - Staging domain: `dev.jacobc.co.za`
 - Source branches: `dev` for staging, `master` for production
-- Contact handling: external centralized PMG form API in a future phase
+- Contact handling: external centralized Apex Cloud form API (`POST /external`)
 
 ## 3. Build variables
 
-Configure variables in Cloudflare Workers Builds, not in `wrangler.jsonc`:
+Configure variables in Cloudflare Workers Builds, not in `cloudflare.config.ts`:
 
 | Name | Production | Staging |
 | :--- | :--- | :--- |
 | `SITE_URL` | `https://jacobc.co.za` | `https://dev.jacobc.co.za` |
 | `APP_BRANCH` | `master` | `dev` |
+| `PUBLIC_FORM_API_URL` | `https://api.apexwebsolutions.co.za/external` | `https://api.apexwebsolutions.co.za/external` |
+| `PUBLIC_SITE_KEY` | `apx_...` | `apx_...` |
 
 `astro.config.mjs` rejects a missing `SITE_URL` for CI builds. Local builds may fall back to `http://localhost:4321`.
 
@@ -58,13 +60,13 @@ Configure variables in Cloudflare Workers Builds, not in `wrangler.jsonc`:
 4. Set deploy command:
 
    ```sh
-   npx wrangler deploy
+   npx cf deploy ./dist
    ```
 
 5. Set preview command:
 
    ```sh
-   npx wrangler dev
+   npx cf dev
    ```
 
 6. Add `SITE_URL` and `APP_BRANCH` separately for production and staging environments.
@@ -86,7 +88,7 @@ Before deployment:
 - `bun test`
 - `bun run lint`
 - `bun run build`
-- `npx wrangler deploy --dry-run`
+- Verify `POST /external` form flow on `dev.jacobc.co.za` and `jacobc.co.za`
 
 After deployment:
 

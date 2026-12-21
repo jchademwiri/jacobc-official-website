@@ -4,6 +4,9 @@ import { siteConfig, contactSection, cvDownloadEnabled } from '../data/siteData'
 import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
 
 const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
+const formApiUrl =
+  import.meta.env.PUBLIC_FORM_API_URL || 'https://api.apexwebsolutions.co.za/external';
+const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
 ---
 
 <section id="contact" aria-labelledby="contact-heading" class="border-t border-border py-16 sm:py-20">
@@ -132,8 +135,7 @@ const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
             </p>
           </noscript>
 
-          <form id="contact-form" method="POST" action="/api/contact" novalidate inert aria-disabled="true" class="mt-6 flex flex-col gap-5">
-            <fieldset disabled class="contents">
+          <form id="contact-form" novalidate data-api-url={formApiUrl} data-site-key={siteKey} class="mt-6 flex flex-col gap-5">
             <div id="form-status" role="status" aria-live="polite" class="empty:hidden"></div>
 
             <div class="grid gap-5 sm:grid-cols-2">
@@ -207,25 +209,7 @@ const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
               </button>
               <span class="data text-xs text-muted">Typical reply: 24–48 hours</span>
             </div>
-            </fieldset>
           </form>
-          <div
-            class="absolute inset-0 z-10 flex items-center justify-center rounded-xl border border-border bg-bg/95 px-6 py-8 text-center backdrop-blur-sm"
-            role="status"
-            aria-live="polite"
-          >
-            <div class="max-w-md">
-              <p class="eyebrow">Temporarily unavailable</p>
-              <h4 class="h3 mt-3 text-primary">Please contact me directly</h4>
-              <p class="mt-3 text-sm leading-relaxed text-text-2">
-                The online inquiry form is temporarily offline. Email or call me and I will respond as soon as possible.
-              </p>
-              <div class="mt-5 flex flex-wrap justify-center gap-3">
-                <a href={`mailto:${siteConfig.email}`} class="btn btn-primary">Email Me</a>
-                <a href={siteConfig.phoneHref} class="btn btn-secondary">Call Me</a>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -303,7 +287,7 @@ const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
     });
   }
 
-  // Contact form AJAX submit -> /api/contact
+  // Contact form AJAX submit -> Apex Cloud POST /external
   const form = document.getElementById('contact-form');
   if (form) {
     const status = document.getElementById('form-status');
@@ -311,6 +295,7 @@ const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
     const defaultSubmitLabel = button?.textContent?.trim() || 'Send Message';
     const started = form.querySelector('input[name="started"]');
     if (started) started.value = String(Date.now());
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     const clearErrors = () => {
       form.querySelectorAll('.field-error').forEach((n) => n.remove());
@@ -345,20 +330,86 @@ const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearErrors();
+
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const organization = String(data.get('organization') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+      const honeypot = String(data.get('website_url') || '');
+
+      let hasErrors = false;
+      if (name.length < 2) {
+        showError('name', 'Enter your full name.');
+        hasErrors = true;
+      } else if (name.length > 100) {
+        showError('name', 'Keep this under 100 characters.');
+        hasErrors = true;
+      }
+      if (organization.length > 120) {
+        showError('organization', 'Keep this under 120 characters.');
+        hasErrors = true;
+      }
+      if (!email) {
+        showError('email', 'Enter your email address.');
+        hasErrors = true;
+      } else if (!emailPattern.test(email) || email.length > 254) {
+        showError('email', 'Enter a valid email address.');
+        hasErrors = true;
+      }
+      if (message.length < 10) {
+        showError('message', 'Please share a little more detail (at least 10 characters).');
+        hasErrors = true;
+      } else if (message.length > 4000) {
+        showError('message', 'Keep this under 4000 characters.');
+        hasErrors = true;
+      }
+      if (hasErrors) {
+        form.querySelector('[aria-invalid="true"]')?.focus();
+        return;
+      }
+
+      const siteKey = (form.dataset.siteKey || '').trim();
+      const apiUrl =
+        (form.dataset.apiUrl || '').trim() || 'https://api.apexwebsolutions.co.za/external';
+      if (!siteKey) {
+        showAlert('The online form is not yet configured. Please email hello@jacobc.co.za directly.');
+        return;
+      }
+
       if (button) {
         button.disabled = true;
         button.textContent = 'Sending…';
       }
 
       try {
-        const response = await fetch(form.action, {
+        const response = await fetch(apiUrl, {
           method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: new FormData(form),
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'x-site-key': siteKey,
+          },
+          body: JSON.stringify({
+            siteKey,
+            name,
+            email,
+            organization: organization || undefined,
+            message,
+            _hp: honeypot,
+          }),
         });
-        const result = await response.json();
 
-        if (result.ok) {
+        if (response.status === 429) {
+          showAlert(
+            'Too many inquiries sent recently. Please wait a few minutes or email hello@jacobc.co.za directly.',
+          );
+          return;
+        }
+
+        const result = await response.json().catch(() => ({ ok: false }));
+
+        if (response.ok && result.ok) {
           const done = document.createElement('div');
           done.className = 'form-success';
           done.setAttribute('role', 'status');
@@ -375,12 +426,7 @@ const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
           return;
         }
 
-        if (result.errors) {
-          Object.entries(result.errors).forEach(([field, msg]) => showError(field, msg));
-          form.querySelector('[aria-invalid="true"]')?.focus();
-        } else {
-          showAlert(result.error || errorMsg);
-        }
+        showAlert(result.error || errorMsg);
       } catch {
         showAlert(errorMsg);
       } finally {
