@@ -58,16 +58,16 @@ Run all commands from the repository root:
 
 ## Contact Form & Email Delivery
 
-The current form is intentionally disabled and displays direct email and phone options.
+The contact form submits JSON inquiries directly to the centralized Apex Cloud form hub (`POST /external` on `api.apexwebsolutions.co.za`):
 
-- The former server endpoint is preserved at [`contact.ts.disabled`](src/pages/api/contact.ts.disabled).
-- Validation and Resend implementation remain in `src/lib/contact.ts`, `src/lib/send-contact-email.ts`, and `src/emails/`.
-- No contact submission can run until the centralized PMG form API is connected.
+- Configure `PUBLIC_FORM_API_URL` and `PUBLIC_SITE_KEY` in Cloudflare build settings (see `.env.example`).
+- The former server endpoint is preserved at [`contact.ts.disabled`](src/pages/api/contact.ts.disabled) for historical reference.
 
 ## Deployment
 
-Deployed as static output on Cloudflare:
+Deployed as static output on Cloudflare via `cf` CLI and `cloudflare.config.ts`:
 - **Staging (`dev`):** `https://dev.jacobc.co.za`
 - **Production (`master`):** `https://jacobc.co.za`
+- **Commands:** `bun run deploy` (`cf deploy ./dist`) and `bun run preview:cloudflare` (`cf dev`).
 
 Feature branches target `dev` via pull request; releases promote `dev` to `master`.
