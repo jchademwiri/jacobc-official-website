@@ -97,6 +97,7 @@ const ogImageUrl = image
     <meta name="twitter:image:alt" content={ogTitle} />
 
     {!noindex && <Schema site={Astro.site!} canonical={canonicalUrl} pageTitle={pageTitle} includeFaq={includeFaqSchema} />}
+    <slot name="head" />
   </head>
   <body class="bg-bg text-text flex min-h-screen flex-col">
     <a href="#main" class="skip-link no-print">Skip to content</a>
