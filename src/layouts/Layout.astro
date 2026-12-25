@@ -3,6 +3,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ScrollToTop from '../components/ScrollToTop.astro';
 import Schema from '../components/Schema.astro';
+import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import { siteConfig } from '../data/siteData';
 import { APP_VERSION_LABEL } from '../lib/version';
 import '../styles/global.css';
@@ -97,6 +98,7 @@ const ogImageUrl = image
     <meta name="twitter:image:alt" content={ogTitle} />
 
     {!noindex && <Schema site={Astro.site!} canonical={canonicalUrl} pageTitle={pageTitle} includeFaq={includeFaqSchema} />}
+    <GoogleAnalytics />
     <slot name="head" />
   </head>
   <body class="bg-bg text-text flex min-h-screen flex-col">
