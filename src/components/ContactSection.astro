@@ -4,9 +4,8 @@ import { siteConfig, contactSection, cvDownloadEnabled } from '../data/siteData'
 import { HONEYPOT_FIELD, TIMESTAMP_FIELD } from '../lib/contact';
 
 const whatsappHref = `https://wa.me/${siteConfig.phone.replace(/\D/g, '')}`;
-const formApiUrl =
-  import.meta.env.PUBLIC_FORM_API_URL || 'https://api.apexwebsolutions.co.za/external';
-const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
+const turnstileSiteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAG9W4bKJpH2GBNcj';
 ---
 
 <section id="contact" aria-labelledby="contact-heading" class="border-t border-border py-16 sm:py-20">
@@ -135,7 +134,13 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
             </p>
           </noscript>
 
-          <form id="contact-form" novalidate data-api-url={formApiUrl} data-site-key={siteKey} class="mt-6 flex flex-col gap-5">
+          <form
+            id="contact-form"
+            novalidate
+            data-success-msg={contactSection.form.successMessage}
+            data-error-msg={contactSection.form.errorMessage}
+            class="mt-6 flex flex-col gap-5"
+          >
             <div id="form-status" role="status" aria-live="polite" class="empty:hidden"></div>
 
             <div class="grid gap-5 sm:grid-cols-2">
@@ -203,6 +208,15 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
             </div>
             <input type="hidden" name={TIMESTAMP_FIELD} value="" />
 
+            <!-- Cloudflare Turnstile -->
+            <div
+              class="cf-turnstile"
+              data-sitekey={turnstileSiteKey}
+              data-theme="auto"
+              data-response-field-name="cf-turnstile-response"
+            ></div>
+            <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
               <button type="submit" class="btn btn-primary" data-submit>
                 {contactSection.form.submitLabel}
@@ -228,14 +242,22 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
   </div>
 </section>
 
-<script is:inline define:vars={{ successMsg: contactSection.form.successMessage, errorMsg: contactSection.form.errorMessage }}>
+<script>
+  import { actions } from 'astro:actions';
+
+  type TurnstileWindow = Window & {
+    turnstile?: {
+      reset: () => void;
+    };
+  };
+
   // One-click copy (email & phone) + toast (with textarea fallback if Clipboard API is unavailable)
-  const copyButtons = document.querySelectorAll('[data-copy-value]');
+  const copyButtons = document.querySelectorAll<HTMLElement>('[data-copy-value]');
   const toast = document.getElementById('copy-toast');
   const toastText = document.getElementById('copy-toast-text');
-  let toastTimer;
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const showToast = (message) => {
+  const showToast = (message: string) => {
     if (!toast) return;
     if (toastText) toastText.textContent = message;
     toast.classList.add('is-open');
@@ -247,7 +269,7 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
     }, 2800);
   };
 
-  const copyWithFallback = (text) => {
+  const copyWithFallback = (text: string) => {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -282,19 +304,21 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
         } else {
           copied = copyWithFallback(value);
         }
-        showToast(copied ? `${label} copied to clipboard` : `Copy failed — ${value}`);
+        showToast(copied ? `${label} copied to clipboard` : `Copy failed - ${value}`);
       });
     });
   }
 
-  // Contact form AJAX submit -> Apex Cloud POST /external
-  const form = document.getElementById('contact-form');
+  // Contact form submit -> self-contained Astro Action
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
   if (form) {
     const status = document.getElementById('form-status');
-    const button = form.querySelector('[data-submit]');
+    const button = form.querySelector<HTMLButtonElement>('[data-submit]');
     const defaultSubmitLabel = button?.textContent?.trim() || 'Send Message';
-    const started = form.querySelector('input[name="started"]');
+    const started = form.querySelector<HTMLInputElement>('input[name="started"]');
     if (started) started.value = String(Date.now());
+    const successMsg = form.dataset.successMsg || 'Thank you. Your inquiry has been received.';
+    const errorMsg = form.dataset.errorMsg || 'Unable to send your message. Please try again.';
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     const clearErrors = () => {
@@ -306,7 +330,7 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
       if (status) status.replaceChildren();
     };
 
-    const showAlert = (message) => {
+    const showAlert = (message: string) => {
       if (!status) return;
       const alertEl = document.createElement('p');
       alertEl.className = 'form-alert';
@@ -314,9 +338,9 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
       status.replaceChildren(alertEl);
     };
 
-    const showError = (field, message) => {
+    const showError = (field: string, message: string) => {
       const input = form.elements.namedItem(field);
-      if (!input) return;
+      if (!(input instanceof HTMLElement)) return;
       const p = document.createElement('p');
       const errorId = `error-${field}`;
       p.id = errorId;
@@ -336,7 +360,7 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
       const organization = String(data.get('organization') || '').trim();
       const email = String(data.get('email') || '').trim();
       const message = String(data.get('message') || '').trim();
-      const honeypot = String(data.get('website_url') || '');
+      const turnstileToken = String(data.get('cf-turnstile-response') || '').trim();
 
       let hasErrors = false;
       if (name.length < 2) {
@@ -365,51 +389,24 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
         hasErrors = true;
       }
       if (hasErrors) {
-        form.querySelector('[aria-invalid="true"]')?.focus();
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
         return;
       }
 
-      const siteKey = (form.dataset.siteKey || '').trim();
-      const apiUrl =
-        (form.dataset.apiUrl || '').trim() || 'https://api.apexwebsolutions.co.za/external';
-      if (!siteKey) {
-        showAlert('The online form is not yet configured. Please email hello@jacobc.co.za directly.');
+      if (!turnstileToken) {
+        showAlert('Please complete the security verification before submitting.');
         return;
       }
 
       if (button) {
         button.disabled = true;
-        button.textContent = 'Sending…';
+        button.textContent = 'Sending...';
       }
 
       try {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'x-site-key': siteKey,
-          },
-          body: JSON.stringify({
-            siteKey,
-            name,
-            email,
-            organization: organization || undefined,
-            message,
-            _hp: honeypot,
-          }),
-        });
+        const { data: result, error } = await actions.contact(data);
 
-        if (response.status === 429) {
-          showAlert(
-            'Too many inquiries sent recently. Please wait a few minutes or email hello@jacobc.co.za directly.',
-          );
-          return;
-        }
-
-        const result = await response.json().catch(() => ({ ok: false }));
-
-        if (response.ok && result.ok) {
+        if (!error && result?.ok) {
           const done = document.createElement('div');
           done.className = 'form-success';
           done.setAttribute('role', 'status');
@@ -426,8 +423,10 @@ const siteKey = import.meta.env.PUBLIC_SITE_KEY || '';
           return;
         }
 
-        showAlert(result.error || errorMsg);
+        (window as TurnstileWindow).turnstile?.reset();
+        showAlert(error?.message || errorMsg);
       } catch {
+        (window as TurnstileWindow).turnstile?.reset();
         showAlert(errorMsg);
       } finally {
         if (button) {

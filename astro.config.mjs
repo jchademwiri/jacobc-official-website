@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
 
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -24,6 +25,9 @@ const resolvedSite =
 // https://astro.build/config
 export default defineConfig({
   site: resolvedSite,
+  output: 'static',
+  adapter: cloudflare(),
+  session: false,
   trailingSlash: 'never',
   prefetch: true,
   env: {
@@ -31,6 +35,7 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       SENDER_NAME: envField.string({ context: 'server', access: 'secret', optional: true }),
+      TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   integrations: [
