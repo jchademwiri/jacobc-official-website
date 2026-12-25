@@ -76,6 +76,7 @@ Copy `.env.example` for local development (never commit `.env*` files):
 | `RESEND_API_KEY` | Worker secret | Resend API key for contact email delivery |
 | `CONTACT_FROM_EMAIL` | Worker secret | Verified Resend sender address |
 | `SENDER_NAME` | Worker secret / env | Display name for outgoing contact notifications |
+| `PUBLIC_GA_MEASUREMENT_ID` | Build-time (optional) | GA4 measurement ID (defaults to `G-CHHCK1VEKJ` on production `jacobc.co.za`) |
 
 ## Deployment
 
