@@ -1,0 +1,27 @@
+---
+interface Props {
+  measurementId?: string;
+}
+
+const { measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? 'G-CHHCK1VEKJ' } = Astro.props;
+const candidate = measurementId.trim();
+const validId = /^G-[A-Z0-9]+$/i.test(candidate) ? candidate : '';
+const isProdHost = Astro.site?.hostname === 'jacobc.co.za';
+const shouldLoad = import.meta.env.PROD && isProdHost && Boolean(validId);
+---
+
+{
+  shouldLoad && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${validId}`} />
+      <script is:inline define:vars={{ validId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', validId);
+      </script>
+    </>
+  )
+}

@@ -58,8 +58,8 @@ jobs:
       - name: Build project
         env:
           INPUT_ENV: ${{ inputs.environment }}
-          PROD_SITE_URL: "https://www.jacobc.co.za"
-          STAGING_SITE_URL: "https://dev-www.jacobc.co.za"
+          PROD_SITE_URL: "https://jacobc.co.za"
+          STAGING_SITE_URL: "https://dev.jacobc.co.za"
         run: |
           if [ "${INPUT_ENV}" = "staging" ] || { [ -z "${INPUT_ENV}" ] && [ "${GITHUB_REF_NAME}" = "dev" ]; }; then
             export SITE_URL="${STAGING_SITE_URL}"

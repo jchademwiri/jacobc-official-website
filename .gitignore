@@ -24,8 +24,16 @@ pnpm-debug.log*
 
 # Cloudflare
 .wrangler/
+.cloudflare/
 .dev.vars
 .dev.vars.*
 
 # jetbrains setting folder
 .idea/
+
+# local agent/tool config
+.kilo/
+
+# Local Cloudflare secret/env files
+.env.cf*
+.enc.cf*
