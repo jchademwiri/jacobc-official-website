@@ -14,6 +14,7 @@ import {
   SOCIAL_PROFILES,
 } from '../src/lib/site';
 import { APP_VERSION, formatAppVersion } from '../src/lib/version';
+import { GET as getRobots } from '../src/pages/robots.txt';
 
 describe('site metadata and configuration', () => {
   it('has canonical v2.0 executive profile constants', () => {
@@ -47,5 +48,22 @@ describe('site metadata and configuration', () => {
     expect(formatAppVersion('2.1.3', undefined)).toBe('v2.1.3');
     expect(formatAppVersion('2.1.3', 'dev')).toBe('v2.1.3 (dev)');
     expect(formatAppVersion('2.1.3', 'feat/test')).toBe('v2.1.3 (preview)');
+  });
+
+  it('serves production sitemap in robots.txt and disallows staging/preview hosts', async () => {
+    const prodRes = await getRobots({ site: new URL('https://jacobc.co.za') } as any);
+    const prodBody = await prodRes.text();
+    expect(prodBody).toContain('Allow: /');
+    expect(prodBody).toContain('Sitemap: https://jacobc.co.za/sitemap-index.xml');
+
+    for (const stagingUrl of [
+      'https://dev.jacobc.co.za',
+      'https://dev-www.jacobc.co.za',
+      'https://jacobc-official-website-dev.example.workers.dev',
+    ]) {
+      const stagingRes = await getRobots({ site: new URL(stagingUrl) } as any);
+      const stagingBody = await stagingRes.text();
+      expect(stagingBody).toBe('User-agent: *\nDisallow: /\n');
+    }
   });
 });
