@@ -73,7 +73,10 @@ if (includeFaq) {
   });
 }
 
-const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+  /</g,
+  '\\u003c',
+);
 ---
 
 <script type="application/ld+json" is:inline set:html={jsonLd} />
