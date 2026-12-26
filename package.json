@@ -1,6 +1,6 @@
 {
   "name": "jacobc-official-website",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/sitemap": "^3.7.6",
